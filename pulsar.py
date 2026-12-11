@@ -47,13 +47,16 @@ def GradL(X_data, y_data, w): # finding gradient
 
 print("Initial L and gradL: ", L(X,y,w), GradL(X,y,w))
 
-alpha=0.000001
+alpha=0.004
 itn=100000
 L_tracker=[]
 def grad_asc(alpha, iterations, X_data, y_data, w):
     for i in range(iterations):
         w+=alpha * GradL(X_data, y_data, w)
         L_tracker.append(L(X_data, y_data, w))
+        if np.linalg.norm(GradL(X_data, y_data, w)) < 0.01:
+            print("Converged at iteration:", i+1)
+            break
     return w
 
 w=grad_asc(alpha, itn, X,y,w)   #Final list of parameters
@@ -67,12 +70,12 @@ y_prob=sig(X @ w)
 y_pred=np.zeros(m)
 accu=np.zeros(m)
 for i in range(len(y_pred)):
-    if y_prob[i]>=0.5:
+    if y_prob[i]>=0.5:      # taking 1 for probability >=0.5
         y_pred[i]=1
     if y_pred[i]==y[i]:
         accu[i]=1
 acc=np.mean(accu)
-print("Accuracy:", acc*100, "%")
+print("Accuracy:", acc*100, "%")  # 96.16%
 
 
 # Plotting decision boundary as P(Y=1|X=x;w)=0.5 => sum(wjxj)=0
@@ -81,7 +84,7 @@ x1=np.linspace(X[:, 1].min(), X[:, 1].max(),30)
 x2=np.linspace(X[:, 2].min(), X[:, 2].max(),30)
 X1,X2=np.meshgrid(x1,x2)
 X3=-(w[0]+w[1]*X1+w[2]*X2)/w[3]
-ax.plot_surface(X1,X2,X3, color="orange")
+ax.plot_surface(X1,X2,X3, color="orange", alpha=0.5)
 
 
 ax.set_xlabel('Profile mean')
@@ -90,6 +93,7 @@ ax.set_zlabel('Profile kurtosis')
 
 ax.set_title('Pulsar Classification')
 ax.legend()
+fig.savefig("results/decision_boundary.png",dpi=150, bbox_inches="tight")
 
 
 # Plotting likelihood wrt iterations
@@ -100,4 +104,5 @@ plt.ylabel("Log-likelihood")
 plt.title("Log-Likelihood vs #iterations")
 plt.grid()
 
+fig2.savefig("results/log_likelihood.png",dpi=150, bbox_inches="tight")
 plt.show()
