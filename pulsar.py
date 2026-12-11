@@ -21,7 +21,7 @@ X1 = np.array(X1)
 fig = plt.figure(figsize=(9, 7))
 ax = fig.add_subplot(111, projection='3d')
 # plotting separately X1 and X0
-ax.scatter(X1[:, 0], X1[:, 1], X1[:, 2], color="blue", label='Pulsar')
+ax.scatter(X1[:, 0], X1[:, 1], X1[:, 2], color="red", label='Pulsar')
 ax.scatter(X0[:, 0], X0[:, 1], X0[:, 2], color="green", label='Non-pulsar')
 
 
@@ -56,16 +56,32 @@ def grad_asc(alpha, iterations, X_data, y_data, w):
         L_tracker.append(L(X_data, y_data, w))
     return w
 
-w=grad_asc(alpha, itn, X,y,w)
+w=grad_asc(alpha, itn, X,y,w)   #Final list of parameters
 print("Parameter list after grad_ascent: ", w)
 print("Final cost: ", L(X,y,w))
 print("Final grad: ", GradL(X,y,w))
 
 
-y_prob = sig(X @ w)
-y_pred = (y_prob >= 0.5).astype(int)
-accuracy = np.mean(y_pred == y)
-print("Accuracy:", accuracy * 100, "%")
+#Checking accuracy
+y_prob=sig(X @ w)
+y_pred=np.zeros(m)
+accu=np.zeros(m)
+for i in range(len(y_pred)):
+    if y_prob[i]>=0.5:
+        y_pred[i]=1
+    if y_pred[i]==y[i]:
+        accu[i]=1
+acc=np.mean(accu)
+print("Accuracy:", acc*100, "%")
+
+
+# Plotting decision boundary as P(Y=1|X=x;w)=0.5 => sum(wjxj)=0
+# w0 + w1x1 + w2x2 + w3x3=0 so taking x3=-(w0+w1x1+w2x2)/w3 (Plane eqn)
+x1=np.linspace(X[:, 1].min(), X[:, 1].max(),30)
+x2=np.linspace(X[:, 2].min(), X[:, 2].max(),30)
+X1,X2=np.meshgrid(x1,x2)
+X3=-(w[0]+w[1]*X1+w[2]*X2)/w[3]
+ax.plot_surface(X1,X2,X3, color="orange")
 
 
 ax.set_xlabel('Profile mean')
@@ -76,6 +92,7 @@ ax.set_title('Pulsar Classification')
 ax.legend()
 
 
+# Plotting likelihood wrt iterations
 fig2=plt.figure()
 plt.plot(np.array(L_tracker))
 plt.xlabel("Iterations")
